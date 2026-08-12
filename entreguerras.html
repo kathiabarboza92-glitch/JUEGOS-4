@@ -1,0 +1,573 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Special+Elite&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+
+#eg-root {
+  --paper: #ece3cd;
+  --paper-2: #e2d6b8;
+  --kraft: #b98d55;
+  --kraft-dark: #8f6a3d;
+  --ink: #2a241b;
+  --ink-soft: #5b4f3d;
+  --stamp: #a33b28;
+  --navy: #223047;
+  --brass: #a8842f;
+  --line: rgba(42,36,27,0.18);
+  --ok: #3d6b4f;
+
+  all: initial;
+  * { box-sizing: border-box; }
+  font-family: 'Lora', serif;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at top left, rgba(255,255,255,0.25), transparent 60%),
+    var(--paper);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.015) 0px, rgba(0,0,0,0.015) 1px, transparent 1px, transparent 3px),
+    radial-gradient(ellipse at top left, rgba(255,255,255,0.3), transparent 60%),
+    var(--paper);
+  min-height: 100%;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+#eg-root .eg-hidden { display: none !important; }
+
+/* ---------- shared bits ---------- */
+#eg-root h1, #eg-root h2, #eg-root h3 {
+  font-family: 'Oswald', sans-serif;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+#eg-root .eg-label {
+  font-family: 'Special Elite', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+#eg-root button {
+  font-family: 'Oswald', sans-serif;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  border: none;
+}
+#eg-root input {
+  font-family: 'Lora', serif;
+}
+#eg-root .eg-stamp-btn {
+  background: var(--stamp);
+  color: #f6ead0;
+  padding: 12px 22px;
+  border-radius: 3px;
+  font-size: 15px;
+  text-transform: uppercase;
+  box-shadow: 0 2px 0 rgba(0,0,0,0.25);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+#eg-root .eg-stamp-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 0 rgba(0,0,0,0.25); }
+#eg-root .eg-stamp-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(0,0,0,0.25); }
+#eg-root .eg-ghost-btn {
+  background: transparent;
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+  padding: 8px 14px;
+  border-radius: 3px;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+#eg-root .eg-ghost-btn:hover { border-color: var(--ink-soft); color: var(--ink); }
+
+/* ---------- join screen ---------- */
+#eg-join {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 18px;
+}
+#eg-join .eg-folder {
+  width: 100%;
+  max-width: 420px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 30px 28px 26px;
+  position: relative;
+  box-shadow: 0 18px 40px rgba(30,22,10,0.18), 0 2px 0 rgba(255,255,255,0.4) inset;
+}
+#eg-join .eg-folder::before {
+  content: "";
+  position: absolute;
+  top: -14px; left: 24px;
+  width: 90px; height: 22px;
+  background: var(--kraft);
+  border-radius: 4px 4px 0 0;
+  border: 1px solid var(--line);
+  border-bottom: none;
+}
+#eg-join .eg-eyebrow {
+  font-family: 'Special Elite', monospace;
+  font-size: 11px;
+  color: var(--stamp);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+#eg-join h1 { font-size: 30px; line-height: 1.05; margin-bottom: 4px; }
+#eg-join .eg-sub {
+  font-family: 'Lora', serif;
+  font-style: italic;
+  color: var(--ink-soft);
+  font-size: 14px;
+  margin-bottom: 22px;
+}
+#eg-join label { display: block; margin-bottom: 14px; }
+#eg-join label span { display: block; margin-bottom: 5px; }
+#eg-join input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-bottom: 2px solid var(--kraft-dark);
+  background: rgba(255,255,255,0.5);
+  border-radius: 2px;
+  font-size: 15px;
+  color: var(--ink);
+}
+#eg-join input:focus { outline: 2px solid var(--navy); outline-offset: 1px; }
+#eg-join .eg-stamp-btn { width: 100%; margin-top: 6px; font-size: 16px; padding: 13px; }
+#eg-join .eg-hint { margin-top: 14px; font-size: 12px; color: var(--ink-soft); line-height: 1.5; }
+
+/* ---------- game screen ---------- */
+#eg-game { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+#eg-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px; border-bottom: 2px solid var(--ink);
+  background: linear-gradient(180deg, rgba(255,255,255,0.35), transparent);
+  flex-wrap: wrap; gap: 10px;
+}
+#eg-topbar .eg-title-block h1 { font-size: 20px; }
+#eg-topbar .eg-title-block .eg-sub2 { font-family:'Special Elite',monospace; font-size: 10.5px; letter-spacing:0.1em; color: var(--ink-soft); text-transform: uppercase; }
+#eg-topbar .eg-right { display: flex; align-items: center; gap: 10px; }
+#eg-me-badge {
+  font-family: 'Special Elite', monospace;
+  font-size: 11px;
+  background: var(--navy);
+  color: #ecdfc0;
+  padding: 6px 10px;
+  border-radius: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+#eg-body { flex: 1; display: flex; min-height: 0; }
+#eg-sidebar {
+  width: 220px; flex-shrink: 0;
+  border-right: 1px solid var(--line);
+  padding: 16px 14px;
+  overflow-y: auto;
+  background: rgba(255,255,255,0.15);
+}
+#eg-sidebar h3 { font-size: 13px; margin-bottom: 10px; }
+.eg-player-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 8px; border-radius: 3px; margin-bottom: 4px;
+  background: rgba(255,255,255,0.4);
+  border: 1px solid transparent;
+  font-size: 13px;
+}
+.eg-player-row.eg-me { border-color: var(--navy); }
+.eg-player-name { display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eg-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex-shrink: 0; box-shadow: 0 0 0 2px rgba(61,107,79,0.2); }
+.eg-score { font-family:'Oswald',sans-serif; font-weight:600; color: var(--stamp); }
+
+#eg-main { flex: 1; overflow-y: auto; padding: 20px; min-width: 0; }
+#eg-log { font-family:'Special Elite',monospace; font-size: 12px; color: var(--ink-soft); margin-bottom: 14px; min-height: 16px; }
+#eg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.eg-card { perspective: 900px; aspect-ratio: 3/4; cursor: pointer; }
+.eg-card-inner {
+  position: relative; width: 100%; height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(.4,.2,.2,1);
+}
+.eg-card.eg-flipped .eg-card-inner { transform: rotateY(180deg); }
+.eg-card-face {
+  position: absolute; inset: 0; backface-visibility: hidden;
+  border-radius: 5px; border: 1px solid var(--line);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 8px; text-align: center;
+}
+.eg-card-back {
+  background:
+    repeating-linear-gradient(135deg, rgba(0,0,0,0.05) 0 2px, transparent 2px 9px),
+    var(--kraft);
+  color: rgba(255,255,255,0.85);
+}
+.eg-card-back .eg-seal {
+  width: 40px; height: 40px; border: 2px solid rgba(255,255,255,0.55);
+  border-radius: 50%; display:flex; align-items:center; justify-content:center;
+  font-family:'Special Elite',monospace; font-size: 8px; letter-spacing:0.06em;
+}
+.eg-card-back .eg-back-label { font-family:'Special Elite',monospace; font-size: 9px; margin-top: 8px; letter-spacing:0.08em; }
+.eg-card-front {
+  background: var(--paper);
+  transform: rotateY(180deg);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.12) inset;
+}
+.eg-card.eg-matched .eg-card-front { background: #e6e0c8; }
+.eg-card-front svg { width: 30px; height: 30px; stroke: var(--ink); fill: none; stroke-width: 1.6; margin-bottom: 6px; }
+.eg-card-front .eg-date { font-family:'Oswald',sans-serif; font-weight:700; font-size: 22px; color: var(--stamp); line-height:1; }
+.eg-card-front .eg-ftitle { font-family:'Oswald',sans-serif; font-size: 12px; margin-top: 4px; line-height:1.2; }
+.eg-card-front .eg-fdesc { font-size: 11px; line-height: 1.28; color: var(--ink-soft); margin-top: 2px; }
+.eg-card.eg-matched .eg-card-front { position: relative; }
+.eg-matched-stamp {
+  position: absolute; top: 6px; right: 6px;
+  border: 2px solid var(--stamp); color: var(--stamp);
+  border-radius: 50%; width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  transform: rotate(-14deg);
+  font-family: 'Special Elite', monospace; font-size: 7px; text-align:center; line-height:1.1;
+  opacity: 0.85; mix-blend-mode: multiply;
+}
+.eg-card:not(.eg-flipped):not(.eg-matched) .eg-card-inner:hover { transform: translateY(-3px); }
+.eg-card.eg-matched { cursor: default; }
+.eg-card.eg-matched .eg-card-inner { transform: rotateY(180deg); }
+
+#eg-footer-actions {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 20px; border-top: 1px solid var(--line); flex-wrap: wrap;
+}
+#eg-winbanner {
+  margin: 0 20px 14px; padding: 14px 16px; border: 1px dashed var(--stamp);
+  border-radius: 4px; background: rgba(163,59,40,0.08);
+  font-family: 'Oswald', sans-serif; font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  #eg-sidebar { display: none; }
+  #eg-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .eg-card-front .eg-date { font-size: 17px; }
+  .eg-card-front .eg-ftitle { font-size: 10.5px; }
+  .eg-card-front .eg-fdesc { font-size: 9.5px; }
+}
+</style>
+
+<div id="eg-root">
+
+  <!-- JOIN SCREEN -->
+  <div id="eg-join">
+    <div class="eg-folder">
+      <div class="eg-eyebrow">Expediente colaborativo &middot; Historia</div>
+      <h1>Entreguerras<br>1918&ndash;1939</h1>
+      <div class="eg-sub">Juego de memoria en línea. Empareja cada fecha con su suceso antes que tus compañeros.</div>
+      <label>
+        <span class="eg-label">Nombre de agente (tu nombre)</span>
+        <input id="eg-name-input" type="text" maxlength="20" placeholder="Ej. Valentina R." autocomplete="off" />
+      </label>
+      <label>
+        <span class="eg-label">Código de sala (el mismo para todo el curso)</span>
+        <input id="eg-room-input" type="text" maxlength="24" value="AULA-1" autocomplete="off" />
+      </label>
+      <button class="eg-stamp-btn" id="eg-join-btn">Abrir expediente</button>
+      <div class="eg-hint">Todos los que ingresen con el mismo código de sala verán el mismo tablero y podrán jugar a la vez. Los datos de la partida son visibles para cualquiera que use ese código.</div>
+    </div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="eg-game" class="eg-hidden">
+    <div id="eg-topbar">
+      <div class="eg-title-block">
+        <h1>Entreguerras &middot; 1918&ndash;1939</h1>
+        <div class="eg-sub2" id="eg-room-label">Sala: AULA-1</div>
+      </div>
+      <div class="eg-right">
+        <span id="eg-me-badge">Agente: &mdash;</span>
+        <button class="eg-ghost-btn" id="eg-new-game-btn">Nueva partida</button>
+      </div>
+    </div>
+
+    <div id="eg-winbanner" class="eg-hidden"></div>
+
+    <div id="eg-body">
+      <div id="eg-sidebar">
+        <h3>En línea</h3>
+        <div id="eg-players-list"></div>
+      </div>
+      <div id="eg-main">
+        <div id="eg-log"></div>
+        <div id="eg-grid"></div>
+      </div>
+    </div>
+
+    <div id="eg-footer-actions">
+      <span class="eg-label" id="eg-progress-label">0 / 8 parejas encontradas</span>
+      <span class="eg-label">Actualiza cada ~1.5s</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  const EVENTS = [
+    { id: 1, date: '1919', title: 'Tratado de Versalles', desc: 'Pone fin oficialmente a la Primera Guerra Mundial e impone duras condiciones a Alemania.', icon: 'scroll' },
+    { id: 2, date: '1922', title: 'Marcha sobre Roma', desc: 'Mussolini y los camisas negras marchan sobre Roma: el fascismo llega al poder en Italia.', icon: 'flag' },
+    { id: 3, date: '1929', title: 'Crac del 29', desc: 'El desplome de la bolsa de Nueva York desata la Gran Depresión mundial.', icon: 'chart' },
+    { id: 4, date: '1933', title: 'Hitler, canciller', desc: 'Adolf Hitler asume como canciller de Alemania: comienza el régimen nazi.', icon: 'landmark' },
+    { id: 5, date: '1935', title: 'Leyes de Núremberg', desc: 'Leyes raciales antisemitas promulgadas por el régimen nazi.', icon: 'gavel' },
+    { id: 6, date: '1936', title: 'Guerra Civil Española', desc: 'Estalla el conflicto entre republicanos y sublevados franquistas.', icon: 'swords' },
+    { id: 7, date: '1938', title: 'Anschluss', desc: 'Alemania anexiona Austria sin resistencia armada.', icon: 'globe' },
+    { id: 8, date: '1939', title: 'Invasión de Polonia', desc: 'Alemania invade Polonia: estalla la Segunda Guerra Mundial.', icon: 'plane' }
+  ];
+
+  const ICONS = {
+    scroll: '<path d="M6 4h11a2 2 0 0 1 2 2v13a1 1 0 0 1-1.6.8L15 18l-2.5 1.8L10 18l-2.5 1.8L5 18V6a2 2 0 0 1 1-1.7"/><circle cx="6" cy="6" r="2"/>',
+    flag: '<line x1="5" y1="3" x2="5" y2="21"/><path d="M5 4h13l-3 4 3 4H5"/>',
+    chart: '<line x1="3" y1="20" x2="21" y2="20"/><rect x="5" y="10" width="3" height="8"/><rect x="10.5" y="6" width="3" height="12"/><rect x="16" y="13" width="3" height="5"/><path d="M4 6l16-1"/>',
+    landmark: '<path d="M4 21h16"/><path d="M5 21V10M9 21V10M15 21V10M19 21V10"/><path d="M3 10l9-6 9 6"/>',
+    gavel: '<path d="M9 6l6 6"/><path d="M13 4l6 6-2 2-6-6z"/><path d="M4 15l5-5 3 3-5 5z"/><line x1="3" y1="21" x2="12" y2="21"/>',
+    swords: '<path d="M4 20L15 9"/><path d="M20 4l-3 1-1 3 2 2 3-1 1-3z"/><path d="M20 20L9 9"/><path d="M4 4l3 1 1 3-2 2-3-1-1-3z"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/>',
+    plane: '<path d="M3 13l18-9-8 18-2-7-7-2z"/>'
+  };
+
+  let myName = '';
+  let roomCode = 'AULA-1';
+  let stateKey = '';
+  let pollTimer = null;
+  let heartbeatTimer = null;
+  let selfBusy = false; // prevents overlapping card-click writes
+
+  function slug(s){ return s.trim().replace(/\s+/g,'-').toUpperCase().slice(0,24); }
+
+  function shuffledDeck(){
+    const cards = [];
+    EVENTS.forEach(e => {
+      cards.push({ id: e.id+'-date', pairId: e.id, kind: 'date', date: e.date, title: e.title, icon: e.icon, matched: false, matchedBy: null });
+      cards.push({ id: e.id+'-desc', pairId: e.id, kind: 'desc', desc: e.desc, icon: e.icon, matched: false, matchedBy: null });
+    });
+    for (let i = cards.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cards[i], cards[j]] = [cards[j], cards[i]];
+    }
+    return cards;
+  }
+
+  function freshGame(){
+    return { cards: shuffledDeck(), flipped: [], flippedAt: 0, players: {}, log: 'Expediente creado. ¡Comiencen!' };
+  }
+
+  async function loadState(){
+    try {
+      const res = await window.storage.get(stateKey, true);
+      return res ? JSON.parse(res.value) : null;
+    } catch (e) { return null; }
+  }
+  async function saveState(s){
+    try { await window.storage.set(stateKey, JSON.stringify(s), true); } catch (e) { console.error('storage error', e); }
+  }
+
+  // ---------- DOM refs ----------
+  const $ = sel => document.querySelector(sel);
+  const joinScreen = $('#eg-join');
+  const gameScreen = $('#eg-game');
+  const nameInput = $('#eg-name-input');
+  const roomInput = $('#eg-room-input');
+  const joinBtn = $('#eg-join-btn');
+  const meBadge = $('#eg-me-badge');
+  const roomLabel = $('#eg-room-label');
+  const playersList = $('#eg-players-list');
+  const grid = $('#eg-grid');
+  const logEl = $('#eg-log');
+  const progressLabel = $('#eg-progress-label');
+  const winBanner = $('#eg-winbanner');
+  const newGameBtn = $('#eg-new-game-btn');
+
+  joinBtn.addEventListener('click', doJoin);
+  nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') doJoin(); });
+  roomInput.addEventListener('keydown', e => { if (e.key === 'Enter') doJoin(); });
+  newGameBtn.addEventListener('click', newGame);
+
+  async function doJoin(){
+    const name = nameInput.value.trim();
+    const room = roomInput.value.trim() || 'AULA-1';
+    if (!name) { nameInput.focus(); return; }
+    myName = name.slice(0, 20);
+    roomCode = slug(room);
+    stateKey = 'entreguerras_' + roomCode;
+
+    joinBtn.disabled = true; joinBtn.textContent = 'Entrando...';
+    let s = await loadState();
+    if (!s || !Array.isArray(s.cards) || s.cards.length === 0) s = freshGame();
+    s.players = s.players || {};
+    if (!s.players[myName]) s.players[myName] = { score: 0, lastSeen: Date.now() };
+    else s.players[myName].lastSeen = Date.now();
+    await saveState(s);
+
+    meBadge.textContent = 'Agente: ' + myName;
+    roomLabel.textContent = 'Sala: ' + roomCode;
+    joinScreen.classList.add('eg-hidden');
+    gameScreen.classList.remove('eg-hidden');
+
+    render(s);
+    startPolling();
+    startHeartbeat();
+  }
+
+  function startPolling(){
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(async () => {
+      let s = await loadState();
+      if (!s) return;
+      // auto-clear a stale mismatched pair so everyone sees cards flip back
+      if (s.flipped && s.flipped.length === 2) {
+        const [idA, idB] = s.flipped;
+        const a = s.cards.find(c => c.id === idA);
+        const b = s.cards.find(c => c.id === idB);
+        if (a && b && a.pairId !== b.pairId && Date.now() - (s.flippedAt || 0) > 1300) {
+          s.flipped = [];
+          await saveState(s);
+        }
+      }
+      render(s);
+    }, 1500);
+  }
+
+  function startHeartbeat(){
+    if (heartbeatTimer) clearInterval(heartbeatTimer);
+    heartbeatTimer = setInterval(async () => {
+      let s = await loadState();
+      if (!s) return;
+      s.players = s.players || {};
+      s.players[myName] = s.players[myName] || { score: 0 };
+      s.players[myName].lastSeen = Date.now();
+      await saveState(s);
+    }, 4500);
+  }
+
+  async function onCardClick(cardId){
+    if (selfBusy) return;
+    selfBusy = true;
+    try {
+      let s = await loadState();
+      if (!s) return;
+      const card = s.cards.find(c => c.id === cardId);
+      if (!card || card.matched) return;
+      s.flipped = s.flipped || [];
+
+      if (s.flipped.length >= 2) {
+        if (Date.now() - (s.flippedAt || 0) > 1200) {
+          s.flipped = [];
+        } else {
+          return;
+        }
+      }
+      if (s.flipped.includes(cardId)) return;
+
+      s.flipped.push(cardId);
+      s.flippedAt = Date.now();
+
+      if (s.flipped.length === 2) {
+        const [idA, idB] = s.flipped;
+        const a = s.cards.find(c => c.id === idA);
+        const b = s.cards.find(c => c.id === idB);
+        if (a.pairId === b.pairId) {
+          a.matched = true; b.matched = true;
+          a.matchedBy = myName; b.matchedBy = myName;
+          s.players[myName] = s.players[myName] || { score: 0 };
+          s.players[myName].score = (s.players[myName].score || 0) + 1;
+          s.players[myName].lastSeen = Date.now();
+          s.flipped = [];
+          const label = a.kind === 'date' ? (a.date + ' — ' + a.title) : (b.date + ' — ' + b.title);
+          s.log = myName + ' encontró una coincidencia: ' + label;
+        } else {
+          s.log = myName + ' no acertó esta vez.';
+        }
+      }
+      await saveState(s);
+      render(s);
+    } finally {
+      selfBusy = false;
+    }
+  }
+
+  function iconSvg(name){
+    return '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[name] || '') + '</svg>';
+  }
+
+  function render(s){
+    if (!s) return;
+
+    // players
+    const now = Date.now();
+    const entries = Object.entries(s.players || {}).sort((a,b) => (b[1].score||0) - (a[1].score||0));
+    playersList.innerHTML = entries.map(([name, p]) => {
+      const online = (now - (p.lastSeen || 0)) < 12000;
+      return '<div class="eg-player-row' + (name === myName ? ' eg-me' : '') + '">' +
+        '<span class="eg-player-name"><span class="eg-dot" style="opacity:' + (online ? 1 : 0.25) + '"></span>' + escapeHtml(name) + '</span>' +
+        '<span class="eg-score">' + (p.score || 0) + '</span>' +
+      '</div>';
+    }).join('') || '<div class="eg-label">Nadie más aún…</div>';
+
+    // log
+    logEl.textContent = s.log ? ('» ' + s.log) : '';
+
+    // grid
+    const flipped = s.flipped || [];
+    grid.innerHTML = s.cards.map(c => {
+      const isFlipped = c.matched || flipped.includes(c.id);
+      let frontInner;
+      if (c.kind === 'date') {
+        frontInner = iconSvg(c.icon) + '<div class="eg-date">' + c.date + '</div><div class="eg-ftitle">' + escapeHtml(c.title) + '</div>';
+      } else {
+        frontInner = iconSvg(c.icon) + '<div class="eg-fdesc">' + escapeHtml(c.desc) + '</div>';
+      }
+      const stamp = c.matched ? '<div class="eg-matched-stamp">HALLADO<br>' + escapeHtml(c.matchedBy || '') + '</div>' : '';
+      return '<div class="eg-card' + (isFlipped ? ' eg-flipped' : '') + (c.matched ? ' eg-matched' : '') + '" data-id="' + c.id + '">' +
+        '<div class="eg-card-inner">' +
+          '<div class="eg-card-face eg-card-back"><div class="eg-seal">1918<br>&ndash;<br>1939</div><div class="eg-back-label">Expediente</div></div>' +
+          '<div class="eg-card-face eg-card-front">' + frontInner + stamp + '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    grid.querySelectorAll('.eg-card').forEach(el => {
+      el.addEventListener('click', () => onCardClick(el.getAttribute('data-id')));
+    });
+
+    // progress + win
+    const matchedPairs = s.cards.filter(c => c.matched).length / 2;
+    progressLabel.textContent = matchedPairs + ' / 8 parejas encontradas';
+    if (matchedPairs === 8) {
+      const top = entries[0];
+      winBanner.classList.remove('eg-hidden');
+      winBanner.textContent = '✔ Expediente completo. ' + (top ? ('Mayor puntaje: ' + top[0] + ' (' + (top[1].score||0) + ')') : '') + ' — pulsa "Nueva partida" para volver a jugar.';
+    } else {
+      winBanner.classList.add('eg-hidden');
+    }
+  }
+
+  async function newGame(){
+    let s = await loadState();
+    if (!s) s = freshGame();
+    s.cards = shuffledDeck();
+    s.flipped = [];
+    s.flippedAt = 0;
+    s.log = myName + ' inició una nueva partida.';
+    if (s.players) Object.values(s.players).forEach(p => p.score = 0);
+    await saveState(s);
+    render(s);
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+})();
+</script>
